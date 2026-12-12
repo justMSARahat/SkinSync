@@ -1,74 +1,104 @@
 
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../app/app_router.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text_styles.dart';
-import '../../../core/widgets/botanical_widgets.dart';
-
-class SplashScreen extends StatelessWidget {
+class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  static const Color cream = Color(0xFFE8D8C6);
+  static const Color forest = Color(0xFF2D4A3E);
+  static const Color sage = Color(0xFF78917C);
+
+  @override
+  void initState() {
+    super.initState();
+    checkLoginStatus();
+  }
+
+  Future<void> checkLoginStatus() async {
+    // Display the splash briefly.
+    await Future.delayed(const Duration(milliseconds: 900));
+
+    final auth = Supabase.instance.client.auth;
+
+    // Supabase restores saved sessions during initialize().
+    final session = auth.currentSession;
+
+    if (!mounted) return;
+
+    if (session == null) {
+      // No saved login session.
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        '/screen/4',
+            (route) => false,
+      );
+      return;
+    }
+
+    // A saved session exists.
+    // Supabase handles token refresh automatically.
+    // Do not log users out just because they are offline.
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      '/screen/9',
+          (route) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: cream,
       body: SafeArea(
-        child: Column(
-          children: [
-            // Botanical hero image
-            Expanded(
-              flex: 5,
-              child: SizedBox(
-                width: double.infinity,
-                child: Image.asset(
-                  'lib/assets/images/onboarding/splash_bg.jpg',
-                  fit: BoxFit.cover,
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 135,
+                height: 135,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE5ECE3),
+                  borderRadius: BorderRadius.circular(40),
+                ),
+                child: const Icon(
+                  Icons.spa_outlined,
+                  color: forest,
+                  size: 70,
                 ),
               ),
-            ),
-
-            // Brand section
-            Expanded(
-              flex: 4,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
-                child: Column(
-                  children: [
-                    const Icon(
-                      Icons.eco_outlined,
-                      color: AppColors.forest,
-                      size: 27,
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    Text(
-                      'SkinSync',
-                      style: AppTextStyles.display(44),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    Text(
-                      'SYNC YOUR ROUTINE. TRANSFORM YOUR SKIN.',
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.label(10).copyWith(
-                        color: AppColors.plum,
-                      ),
-                    ),
-
-                    const Spacer(),
-
-                    SkinButton(
-                      'Begin your skin journey',
-                      onTap: () => AppRouter.go(context, 2),
-                    ),
-                  ],
+              const SizedBox(height: 28),
+              const Text(
+                'SkinSync',
+                style: TextStyle(
+                  color: forest,
+                  fontSize: 45,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 10),
+              const Text(
+                'YOUR SKIN STUDIO',
+                style: TextStyle(
+                  color: sage,
+                  fontSize: 12,
+                  letterSpacing: 2,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 35),
+              const CircularProgressIndicator(
+                color: forest,
+                strokeWidth: 2.5,
+              ),
+            ],
+          ),
         ),
       ),
     );
